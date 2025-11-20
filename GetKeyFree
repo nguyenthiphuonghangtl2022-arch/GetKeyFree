@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Key Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 800px;
+        width: 100%;
+    }
+
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 2em;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        flex: 1;
+        min-width: 150px;
+        padding: 15px 30px;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: white;
+    }
+
+    .btn-create {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .btn-create:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-get-all {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .btn-get-all:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+    }
+
+    .btn-clear {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+
+    .btn-clear:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(250, 112, 154, 0.4);
+    }
+
+    .keys-container {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        min-height: 200px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .key-item {
+        background: white;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .key-text {
+        font-family: 'Courier New', monospace;
+        color: #333;
+        font-weight: bold;
+        flex: 1;
+    }
+
+    .copy-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+
+    .copy-btn:hover {
+        background: #218838;
+    }
+
+    .copy-btn.copied {
+        background: #17a2b8;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #999;
+        padding: 40px;
+        font-size: 18px;
+    }
+
+    .stats {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+        font-size: 14px;
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Panel Key Generator</h1>
+
+```
+    <div class="button-group">
+        <button class="btn-create" onclick="createKey()">Tạo Key</button>
+        <button class="btn-get-all" onclick="getAllKeys()">Lấy Tất Cả Key</button>
+        <button class="btn-clear" onclick="clearKeys()">Xóa Tất Cả</button>
+    </div>
+
+    <div class="keys-container" id="keysContainer">
+        <div class="empty-message">Chưa có key nào. Nhấn "Tạo Key" để bắt đầu!</div>
+    </div>
+
+    <div class="stats" id="stats">Tổng số key: 0</div>
+</div>
+
+<script>
+    let keys = [];
+
+    function generateKey() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let key = 'KEY-';
+        for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            if (i < 3) key += '-';
+        }
+        return key;
+    }
+
+    function createKey() {
+        const newKey = generateKey();
+        keys.push(newKey);
+        displayKeys();
+    }
+
+    function displayKeys() {
+        const container = document.getElementById('keysContainer');
+        
+        if (keys.length === 0) {
+            container.innerHTML = '<div class="empty-message">Chưa có key nào. Nhấn "Tạo Key" để bắt đầu!</div>';
+        } else {
+            container.innerHTML = keys.map((key, index) => `
+                <div class="key-item">
+                    <span class="key-text">${key}</span>
+                    <button class="copy-btn" onclick="copyKey('${key}', this)">Copy</button>
+                </div>
+            `).join('');
+        }
+        
+        updateStats();
+    }
+
+    function getAllKeys() {
+        if (keys.length === 0) {
+            alert('Chưa có key nào để lấy!');
+            return;
+        }
+        
+        const allKeys = keys.join('\n');
+        navigator.clipboard.writeText(allKeys).then(() => {
+            alert('Đã copy tất cả ' + keys.length + ' key vào clipboard!');
+        });
+    }
+
+    function copyKey(key, button) {
+        navigator.clipboard.writeText(key).then(() => {
+            button.textContent = 'Đã copy!';
+            button.classList.add('copied');
+            setTimeout(() => {
+                button.textContent = 'Copy';
+                button.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+    function clearKeys() {
+        if (keys.length === 0) {
+            alert('Không có key nào để xóa!');
+            return;
+        }
+        
+        if (confirm('Bạn có chắc muốn xóa tất cả ' + keys.length + ' key?')) {
+            keys = [];
+            displayKeys();
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('stats').textContent = 'Tổng số key: ' + keys.length;
+    }
+
+    // Khởi tạo
+    displayKeys();
+</script>
+```
+
+</body>
+</html>
